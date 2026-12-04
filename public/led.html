@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Polytex LED Output — Leyard P3.076 (1560×936)</title>
+  <link rel="stylesheet" href="led.css" />
+</head>
+<body>
+  <div class="led-stage" id="ledStage">
+    <div class="view view-live active" id="viewLive">
+      <div class="board">
+        <header class="board-header">
+          <div class="header-logo" id="headerLogoBox">
+            <img id="headerLogoImg" alt="Logo" hidden />
+            <span id="headerLogoText">LOGO</span>
+          </div>
+
+          <div class="header-title">
+            <div class="title-line-1">
+              CÔNG TY TNHH POLYTEX FAR EASTERN (VIỆT NAM)
+            </div>
+            <div class="title-line-2">
+              KHU CÔNG NGHIỆP BÀU BÀNG, TỈNH BÌNH DƯƠNG
+            </div>
+            <div class="title-line-3">
+              HỆ THỐNG QUAN TRẮC MÔI TRƯỜNG TỰ ĐỘNG
+            </div>
+          </div>
+
+          <div class="header-station">
+            <div class="station-name" id="ledStationName">TRẠM XỬ LÝ KHÍ THẢI · ỐNG KHÓI 5M</div>
+            <div class="station-time">
+              <span class="station-clock" id="ledClock">00:00:00</span>
+              <span class="station-date" id="ledDate">--/--/----</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="board-body">
+          <section class="metrics-section" id="metricsSection">
+          <!-- Card 1: 4 chất ô nhiễm (2×2) -->
+          <div class="group-card card-pollutant" id="cardPollutant">
+            <div class="grid-2col grid-pollutant" id="gridPollutant">
+              <div class="metric-col group-pollutant" data-col="so2">
+                <div class="metric-head">
+                  <span class="metric-name">SO<sub>2</sub></span>
+                  <span class="metric-unit-inline">mg/Nm<sup>3</sup></span>
+                </div>
+                <div class="metric-val empty" data-param="so2">---</div>
+              </div>
+
+              <div class="metric-col group-pollutant" data-col="co">
+                <div class="metric-head">
+                  <span class="metric-name">CO</span>
+                  <span class="metric-unit-inline">mg/Nm<sup>3</sup></span>
+                </div>
+                <div class="metric-val empty" data-param="co">---</div>
+              </div>
+
+              <div class="metric-col group-pollutant" data-col="no">
+                <div class="metric-head">
+                  <span class="metric-name">NO</span>
+                  <span class="metric-unit-inline">mg/Nm<sup>3</sup></span>
+                </div>
+                <div class="metric-val empty" data-param="no">---</div>
+              </div>
+
+              <div class="metric-col group-pollutant" data-col="no2">
+                <div class="metric-head">
+                  <span class="metric-name">NO<sub>2</sub></span>
+                  <span class="metric-unit-inline">mg/Nm<sup>3</sup></span>
+                </div>
+                <div class="metric-val empty" data-param="no2">---</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: O₂ toàn chiều rộng -->
+          <div class="group-card card-op" id="cardOp">
+            <div class="grid-op" id="gridOp">
+              <div class="metric-col group-op" data-col="o2">
+                <div class="metric-head">
+                  <span class="metric-name">O<sub>2</sub></span>
+                  <span class="metric-unit-inline">%</span>
+                </div>
+                <div class="metric-val empty" data-param="o2">---</div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- Giao diện 2: COD, TSS, AMONI, pH (Lưới 2×2) -->
+        <section class="metrics-section-water" id="waterMetricsSection" hidden>
+          <div class="group-card">
+            <div class="grid-2col grid-pollutant">
+              <div class="metric-col" data-col="cod">
+                <div class="metric-head">
+                  <span class="metric-name">COD</span>
+                  <span class="metric-unit-inline">mg/L</span>
+                </div>
+                <div class="metric-val empty" data-param="cod">---</div>
+              </div>
+
+              <div class="metric-col" data-col="tss">
+                <div class="metric-head">
+                  <span class="metric-name">TSS</span>
+                  <span class="metric-unit-inline">mg/L</span>
+                </div>
+                <div class="metric-val empty" data-param="tss">---</div>
+              </div>
+
+              <div class="metric-col" data-col="amoni">
+                <div class="metric-head">
+                  <span class="metric-name">AMONI</span>
+                  <span class="metric-unit-inline">mg/L</span>
+                </div>
+                <div class="metric-val empty" data-param="amoni">---</div>
+              </div>
+
+              <div class="metric-col" data-col="ph">
+                <div class="metric-head">
+                  <span class="metric-name">pH</span>
+                </div>
+                <div class="metric-val empty" data-param="ph">---</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="group-card card-op">
+            <div class="grid-op">
+              <div class="metric-col" data-col="color">
+                <div class="metric-head">
+                  <span class="metric-name">ĐỘ MÀU</span>
+                  <span class="metric-unit-inline">Pt-Co</span>
+                </div>
+                <div class="metric-val empty" data-param="color">---</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Giao diện 3: Trình bày chứng chỉ (Banner tên trạm ở trên + 2 cột: Trái = KIỂM ĐỊNH, Phải = HIỆU CHUẨN) -->
+        <section class="certificate-section" id="certificateSection" hidden>
+          <div class="cert-station-banner" id="certStationBanner">TRẠM 1 · NƯỚC THẢI NAM</div>
+          <div class="cert-cards-grid" id="certCardsGrid">
+          <!-- Cột trái: KIỂM ĐỊNH -->
+          <div class="cert-card" id="certInspectionCard">
+            <div class="cert-a4-wrap">
+              <div class="cert-a4-frame">
+                <iframe class="cert-pdf-frame" id="inspPdfFrame" title="PDF Kiểm định" hidden></iframe>
+                <img class="cert-img-frame" id="inspImgFrame" alt="Chứng chỉ Kiểm định" hidden />
+                <div class="cert-a4-placeholder" id="inspPlaceholder">
+                  <span>PDF A4 (1 mặt)</span>
+                  <small>Chưa tải file</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="cert-info">
+              <div class="cert-header-block">
+                <div class="cert-title-vi">KIỂM ĐỊNH</div>
+                <div class="cert-title-zh">檢定</div>
+              </div>
+
+              <div class="cert-field">
+                <div class="cert-label-vi" id="inspDeviceLabel">Thiết bị đo ---</div>
+                <div class="cert-label-zh" id="inspDeviceLabelZh">測量設備：---</div>
+                <div class="cert-value empty" id="inspDeviceVal">Chưa nhập</div>
+              </div>
+
+              <div class="cert-field">
+                <div class="cert-label-vi">Số chứng nhận</div>
+                <div class="cert-label-zh">證書編號</div>
+                <div class="cert-value empty" id="inspCertNoVal">Chưa nhập</div>
+              </div>
+
+              <div class="cert-field">
+                <div class="cert-label-vi">Hiệu lực đến</div>
+                <div class="cert-label-zh">有效期至</div>
+                <div class="cert-value empty" id="inspValidUntilVal">Chưa nhập</div>
+              </div>
+
+              <div class="cert-result-row">
+                <span class="cert-result-badge">✓ ĐẠT · 合格</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột phải: HIỆU CHUẨN -->
+          <div class="cert-card" id="certCalibrationCard">
+            <div class="cert-a4-wrap">
+              <div class="cert-a4-frame">
+                <iframe class="cert-pdf-frame" id="calPdfFrame" title="PDF Hiệu chuẩn" hidden></iframe>
+                <img class="cert-img-frame" id="calImgFrame" alt="Chứng chỉ Hiệu chuẩn" hidden />
+                <div class="cert-a4-placeholder" id="calPlaceholder">
+                  <span>PDF A4 (1 mặt)</span>
+                  <small>Chưa tải file</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="cert-info">
+              <div class="cert-header-block">
+                <div class="cert-title-vi">HIỆU CHUẨN</div>
+                <div class="cert-title-zh">校準</div>
+              </div>
+
+              <div class="cert-field">
+                <div class="cert-label-vi" id="calDeviceLabel">Thiết bị đo ---</div>
+                <div class="cert-label-zh" id="calDeviceLabelZh">測量設備：---</div>
+                <div class="cert-value empty" id="calDeviceVal">Chưa nhập</div>
+              </div>
+
+              <div class="cert-field">
+                <div class="cert-label-vi">Số chứng nhận</div>
+                <div class="cert-label-zh">證書編號</div>
+                <div class="cert-value empty" id="calCertNoVal">Chưa nhập</div>
+              </div>
+
+              <div class="cert-field">
+                <div class="cert-label-vi">Hiệu lực đến</div>
+                <div class="cert-label-zh">有效期至</div>
+                <div class="cert-value empty" id="calValidUntilVal">Chưa nhập</div>
+              </div>
+
+              <div class="cert-result-row">
+                <span class="cert-result-badge">✓ ĐẠT · 合格</span>
+              </div>
+            </div>
+          </div>
+          </div>
+        </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/transport.js"></script>
+  <script src="led.js"></script>
+</body>
+</html>

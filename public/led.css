@@ -1,0 +1,665 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  overflow: hidden;
+  font-family: "Bahnschrift", "DIN Condensed", "Barlow Condensed", "Segoe UI", Tahoma, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/* Luôn bám sát góc trên-trái (0, 0) của màn hình LED — mặc định 1560x936 (Leyard P3.076) */
+.led-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1560px;
+  height: 936px;
+  transform-origin: top left;
+  overflow: hidden;
+  container-type: size;
+  background: #000000;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+/* =========================================================
+   BẢNG LED OUTDOOR 5000 NITS — LƯỚI MỜ, DỮ LIỆU SÁNG NỔI BẬT
+   ========================================================= */
+.board {
+  --card-border: #1e6e3e;
+  --grid-line: #144d2b;
+  --led-green: #00ff66;
+  --led-op-green: #5ce68a;
+  --label-green: #8ee6ad;
+  --unit-color: #a8c7b5;
+  --border-w: 2px;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 21% minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 14px 14px;
+  background: #000000;
+}
+
+.board-header {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 11% minmax(0, 1fr) 29%;
+  align-items: stretch;
+  background: #000000;
+  border: var(--border-w) solid var(--card-border);
+  border-radius: 6px;
+}
+
+.header-logo {
+  width: 9.5cqw;
+  height: 9.5cqw;
+  max-width: 156px;
+  max-height: 156px;
+  justify-self: center;
+  align-self: center;
+  background: #000000;
+  color: var(--unit-color);
+  border: 2px dashed var(--card-border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.8cqw;
+  letter-spacing: 0.06em;
+  overflow: hidden;
+}
+
+.header-logo.has-logo {
+  border: none;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 6px;
+}
+
+.header-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.header-logo img[hidden],
+.header-logo span[hidden] {
+  display: none;
+}
+
+.header-title {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.3;
+  gap: 4px;
+  padding: 6px 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.title-line-1,
+.title-line-2,
+.title-line-3 {
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--led-green);
+}
+
+.title-line-1,
+.title-line-2 {
+  font-weight: 600;
+  font-size: 1.75cqw;
+  color: var(--label-green);
+  letter-spacing: 0.01em;
+}
+
+.title-line-3 {
+  font-weight: 700;
+  font-size: 2.85cqw;
+  letter-spacing: 0.03em;
+  margin-top: 2px;
+}
+
+.header-station {
+  height: 100%;
+  background: #000000;
+  border-left: var(--border-w) solid var(--card-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 14px;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.station-name {
+  width: 100%;
+  color: var(--led-green);
+  font-weight: 700;
+  font-size: 2.05cqw;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.station-time {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.station-clock {
+  color: var(--led-green);
+  font-weight: 700;
+  font-size: 4.1cqw;
+  line-height: 1;
+  letter-spacing: 0.03em;
+}
+
+.station-date {
+  color: var(--label-green);
+  font-weight: 700;
+  font-size: 1.95cqw;
+}
+
+/* =========================================================
+   HAI CARD: CARD 1 (2×2 CHẤT Ô NHIỄM) & CARD 2 (O₂ TOÀN CHIỀU RỘNG)
+   ========================================================= */
+.board-body {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+.metrics-section,
+.metrics-section-water {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.metrics-section[hidden],
+.metrics-section-water[hidden] {
+  display: none;
+}
+
+/* =========================================================
+   GIAO DIỆN CHỨNG CHỈ (2 CỘT: KIỂM ĐỊNH | HIỆU CHUẨN)
+   ========================================================= */
+.certificate-section {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  background: #000000;
+}
+
+.certificate-section.is-inactive {
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.cert-station-banner {
+  background: #05140b;
+  border: var(--border-w) solid var(--card-border);
+  border-radius: 6px;
+  padding: 10px 24px;
+  text-align: center;
+  color: var(--led-green);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+}
+
+.cert-cards-grid {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.certificate-section.single-cert .cert-cards-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.certificate-section.single-cert .cert-card {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-evenly;
+  gap: 0;
+  padding: 16px 0;
+}
+
+.certificate-section.single-cert .cert-info {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 48%;
+}
+
+.cert-card[hidden] {
+  display: none !important;
+}
+
+.cert-card {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  padding: 16px 20px;
+  background: #000000;
+  border: var(--border-w) solid var(--card-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.cert-a4-wrap {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cert-a4-frame {
+  position: relative;
+  height: 100%;
+  max-height: 100%;
+  max-width: 100%;
+  aspect-ratio: 210 / 297;
+  background: #08120c;
+  border: 2px solid var(--grid-line);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cert-pdf-frame,
+.cert-img-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #ffffff;
+}
+
+.cert-pdf-frame.is-cached-hidden {
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cert-pdf-frame.is-cached-active {
+  opacity: 1;
+  z-index: 2;
+}
+
+.cert-img-frame {
+  object-fit: contain;
+}
+
+.cert-pdf-frame[hidden],
+.cert-img-frame[hidden],
+.cert-a4-placeholder[hidden] {
+  display: none;
+}
+
+.cert-a4-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--unit-color);
+  text-align: center;
+  padding: 16px;
+}
+
+.cert-a4-placeholder span {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--label-green);
+}
+
+.cert-a4-placeholder small {
+  font-size: 16px;
+  color: var(--unit-color);
+}
+
+.cert-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.cert-header-block {
+  border-bottom: 1px solid var(--grid-line);
+  padding-bottom: 10px;
+}
+
+.cert-title-vi {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--led-green);
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.cert-title-zh {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--label-green);
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.cert-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cert-label-vi {
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.cert-label-zh {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--unit-color);
+  line-height: 1.25;
+}
+
+.cert-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--led-green);
+  line-height: 1.25;
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.cert-value.empty {
+  color: #557060;
+  font-weight: 600;
+  font-size: 22px;
+}
+
+.cert-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+
+.cert-result-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: 2px solid var(--led-green);
+  background: rgba(0, 255, 102, 0.12);
+  color: var(--led-green);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.group-card {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  border: var(--border-w) solid var(--card-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000000;
+  min-height: 0;
+}
+
+.grid-2col {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  background: #000000;
+}
+
+.metric-col.span-full {
+  grid-column: 1 / -1;
+}
+
+.metric-col.no-right-border {
+  border-right: none;
+}
+
+.metric-col.no-bottom-border {
+  border-bottom: none;
+}
+
+.grid-op {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  background: #000000;
+}
+
+.metric-col {
+  position: relative;
+  container-type: size;
+  background: #000000;
+  border-right: 1px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  min-width: 0;
+}
+
+.grid-pollutant > :nth-child(2n) {
+  border-right: none;
+}
+
+.grid-pollutant > :nth-child(n + 3) {
+  border-bottom: none;
+}
+
+.grid-op .metric-col {
+  border-right: none;
+  border-bottom: none;
+}
+
+.metric-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+.metric-name {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 46px;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+}
+
+.metric-name sub {
+  font-size: max(12px, 0.72em);
+  line-height: 0;
+  position: relative;
+  top: 0.25em;
+}
+
+.metric-unit-inline {
+  color: var(--unit-color);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.metric-unit-inline sup {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  top: -0.22em;
+}
+
+.metric-val {
+  background: transparent;
+  color: var(--led-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-stretch: condensed;
+  font-size: 118px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  padding: 0 20px;
+  white-space: nowrap;
+}
+
+/* Card 2 (O₂): xếp dọc (nhãn ở trên, giá trị ở dưới) giống hệt Card 1 */
+
+/* Mất tín hiệu: trắng nhấp nháy chậm */
+.metric-val.empty {
+  color: #ffffff;
+  font-weight: 600;
+  animation: led-missing-blink 2s ease-in-out infinite;
+}
+
+/* Gần ngưỡng: viền cam bao TOÀN BỘ ô (nhãn + số), icon ⚠ ở góc trên phải ô */
+.metric-val.warn {
+  color: #ffb800;
+}
+
+.metric-col.state-warn {
+  box-shadow: inset 0 0 0 2px #ffb800;
+}
+
+.metric-col.state-warn::after {
+  content: "⚠";
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  color: #ffb800;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* Vượt ngưỡng: viền đỏ bao TOÀN BỘ ô, icon ▲ ở góc trên phải ô, nhấp nháy 1 Hz */
+.metric-val.alert {
+  color: #ff3b30;
+  animation: led-alert-pulse 1s ease-in-out infinite;
+}
+
+.metric-col.state-alert {
+  box-shadow: inset 0 0 0 3px #ff3b30;
+}
+
+.metric-col.state-alert::after {
+  content: "▲";
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  color: #ff3b30;
+  font-size: 20px;
+  line-height: 1;
+  animation: led-alert-pulse 1s ease-in-out infinite;
+}
+
+@keyframes led-alert-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.48; }
+}
+
+@keyframes led-missing-blink {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 0.35; }
+}
+
+/* =========================================================
+   TẦNG BỐ CỤC THEO MẬT ĐỘ ĐIỂM ẢNH (MÀN HÌNH NHỎ)
+   ========================================================= */
+.tier-m .board-header {
+  height: auto;
+  min-height: 64px;
+}
+
+.tier-m .title-line-1,
+.tier-m .title-line-2,
+.tier-m .station-date,
+.tier-m .group-banner {
+  display: none;
+}
+
+.tier-s .board-header,
+.tier-s .group-banner {
+  display: none;
+}
